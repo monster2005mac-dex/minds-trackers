@@ -503,9 +503,34 @@ details.stage > summary::-webkit-details-marker { display: none; }
   }
 
   /* ---------- state ---------- */
+  function normalizeState(data) {
+    var checked = Object.create(null), counts = Object.create(null);
+    var rawChecked = data && data.checked;
+    var rawCounts = data && data.counts;
+    var validChecks = Object.create(null);
+    STAGES.forEach(function (stage) {
+      var index = 0;
+      stage.groups.forEach(function (group) {
+        group.items.forEach(function () { validChecks[itemId(stage.id, index++)] = true; });
+      });
+    });
+    if (rawChecked && typeof rawChecked === "object" && !Array.isArray(rawChecked)) {
+      Object.keys(rawChecked).forEach(function (id) {
+        if (validChecks[id] && rawChecked[id] === true) checked[id] = true;
+      });
+    }
+    if (rawCounts && typeof rawCounts === "object" && !Array.isArray(rawCounts)) {
+      COUNTERS.forEach(function (counter) {
+        var value = rawCounts[counter.id];
+        if (Number.isSafeInteger(value) && value >= 0) counts[counter.id] = value;
+      });
+    }
+    return { checked: checked, counts: counts };
+  }
+
   try {
     var raw = localStorage.getItem(LS);
-    if (raw) { var p = JSON.parse(raw); if (p && p.checked) state.checked = p.checked; if (p && p.counts) state.counts = p.counts; }
+    if (raw) state = normalizeState(JSON.parse(raw));
   } catch (e) {}
 
   function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
@@ -623,7 +648,7 @@ details.stage > summary::-webkit-details-marker { display: none; }
       var out = el("output", null, "0"); out.id = "n-" + c.id;
       var plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "One more " + c.name + " problem");
       minus.addEventListener("click", function () { state.counts[c.id] = Math.max(0, (state.counts[c.id] || 0) - 1); refresh(); changed(); });
-      plus.addEventListener("click", function () { state.counts[c.id] = (state.counts[c.id] || 0) + 1; refresh(); changed(); });
+      plus.addEventListener("click", function () { state.counts[c.id] = Math.min(Number.MAX_SAFE_INTEGER, (state.counts[c.id] || 0) + 1); refresh(); changed(); });
       step.appendChild(minus); step.appendChild(out); step.appendChild(plus);
       box.appendChild(step); cg.appendChild(box);
     });
@@ -682,12 +707,14 @@ details.stage > summary::-webkit-details-marker { display: none; }
 
   /* ---------- load from db (private to the viewer), with local fallback ---------- */
   function mergeRemote(data) {
-    var rc = (data && data.checked) || {}, rn = (data && data.counts) || {};
+    var remote = normalizeState(data);
     if (!dirty) {
-      state.checked = rc; state.counts = rn;
+      state = remote;
     } else {
-      Object.keys(rc).forEach(function (k) { state.checked[k] = true; });
-      Object.keys(rn).forEach(function (k) { state.counts[k] = Math.max(state.counts[k] || 0, rn[k] || 0); });
+      Object.keys(remote.checked).forEach(function (k) { state.checked[k] = true; });
+      COUNTERS.forEach(function (counter) {
+        state.counts[counter.id] = Math.max(state.counts[counter.id] || 0, remote.counts[counter.id] || 0);
+      });
     }
     saveLocal(); refresh();
   }
