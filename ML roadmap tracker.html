@@ -1,0 +1,722 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ML roadmap tracker</title>
+<meta name="claude:search" content="A personal study tracker for a 22-week roadmap from Python and DSA to NumPy, Pandas, classical machine learning and PyTorch. Tick off topics per stage, see progress bars, open Hindi YouTube searches and practice sites such as Codeforces, LeetCode and HackerRank, and count solved problems.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column. Summary band on top, practice counters, then one collapsible card per stage. */
+:root {
+  --bg: #f3f5fa;
+  --surface: #ffffff;
+  --ink: #121a2e;
+  --muted: #586179;
+  --line: #dce1ec;
+  --accent: #2f5bea;
+  --accent-soft: #e5ebfd;
+  --good: #16764a;
+  --good-soft: #dcf2e6;
+  --track: #e3e7f1;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d111f;
+    --surface: #151a2c;
+    --ink: #e8ecf6;
+    --muted: #9aa3b9;
+    --line: #262f4d;
+    --accent: #7f9dff;
+    --accent-soft: #1d2850;
+    --good: #5fd39a;
+    --good-soft: #13352a;
+    --track: #232b47;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d111f;
+  --surface: #151a2c;
+  --ink: #e8ecf6;
+  --muted: #9aa3b9;
+  --line: #262f4d;
+  --accent: #7f9dff;
+  --accent-soft: #1d2850;
+  --good: #5fd39a;
+  --good-soft: #13352a;
+  --track: #232b47;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+.top h1 { font-size: 26px; line-height: 1.2; }
+.sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.status { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); white-space: nowrap; }
+.status.ok { color: var(--good); border-color: var(--good); }
+
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.big { font-family: var(--font-head); font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.big small { font-size: 16px; color: var(--muted); font-weight: 500; }
+.lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+.bar { height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; margin-top: 10px; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .25s; }
+.bar.done > i { background: var(--good); }
+.plan { font-size: 14px; color: var(--muted); }
+.plan b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.counters { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.counters-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 12px; }
+.counters h2 { font-size: 17px; }
+.total { font-size: 13px; color: var(--muted); }
+.total b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.counter { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.counter a { font-weight: 600; }
+.counter .hint { font-size: 12px; color: var(--muted); }
+.step { display: flex; align-items: center; gap: 10px; }
+.step button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 18px; cursor: pointer; line-height: 1; }
+.step button:hover { border-color: var(--accent); color: var(--accent); }
+.step output { min-width: 2.2ch; text-align: center; font-family: var(--font-head); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.stages { display: flex; flex-direction: column; gap: 10px; }
+details.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+details.stage[open] { border-color: var(--accent); }
+details.stage > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+details.stage > summary::-webkit-details-marker { display: none; }
+.s-title { font-family: var(--font-head); font-weight: 700; font-size: 17px; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; }
+.chip { font-family: var(--font-body); font-weight: 500; font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; }
+.chip.now { color: var(--accent); background: var(--accent-soft); border-color: transparent; font-weight: 600; }
+.chip.fin { color: var(--good); background: var(--good-soft); border-color: transparent; font-weight: 600; }
+.s-count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.s-bar { grid-column: 1 / -1; }
+.body { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 16px; }
+.goal { color: var(--muted); margin: 0; }
+.group h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+.group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.group li label { display: flex; gap: 10px; padding: 7px 4px; align-items: flex-start; cursor: pointer; border-radius: 8px; }
+.group li label:hover { background: var(--bg); }
+.group input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+.group li.on span { color: var(--muted); text-decoration: line-through; }
+.project { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: 14px; }
+.res { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.res h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+.res ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.res li { font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.res li small { display: block; color: var(--muted); font-size: 12px; }
+.foot { color: var(--muted); font-size: 12px; text-align: center; }
+
+@media (max-width: 560px) {
+  .summary { grid-template-columns: minmax(0, 1fr); }
+  .top h1 { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>ML roadmap tracker</h1>
+      <div class="sub">Python, DSA, NumPy, Pandas, classical ML and PyTorch</div>
+    </div>
+    <span class="status" id="status" role="status">Loading…</span>
+  </div>
+
+  <section class="summary" aria-label="Overall progress">
+    <div>
+      <div class="lbl">Topics done</div>
+      <div class="big"><span id="doneN">0</span><small> / <span id="totalN">0</span></small></div>
+      <div class="bar" id="overallBar"><i id="overallFill"></i></div>
+    </div>
+    <div>
+      <div class="lbl">Plan</div>
+      <div class="plan" id="planLine"></div>
+    </div>
+  </section>
+
+  <section class="counters" aria-label="Problems solved">
+    <div class="counters-head">
+      <h2>Problems solved</h2>
+      <div class="total">Total <b id="solvedTotal">0</b></div>
+    </div>
+    <div class="cgrid" id="cgrid"></div>
+  </section>
+
+  <div class="stages" id="stages"></div>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+(function () {
+  var YT = function (q) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); };
+
+  var COUNTERS = [
+    { id: "cf", name: "Codeforces", url: "https://codeforces.com/problemset", hint: "Start with 800 to 1000 rated problems. Submit in PyPy 3." },
+    { id: "lc", name: "LeetCode", url: "https://leetcode.com/problemset/", hint: "Easy level first." },
+    { id: "hr", name: "HackerRank", url: "https://www.hackerrank.com/domains/data-structures", hint: "Python and data structures tracks." },
+    { id: "ot", name: "Other sites", url: "https://www.codewars.com/", hint: "Codewars, Exercism, Kaggle." }
+  ];
+
+  var STAGES = [
+    {
+      id: "py", title: "Stage 1: Python", dates: "Dec 17 to Jan 3", start: "2026-12-17", end: "2027-01-03",
+      goal: "Revise what you did in semester 1 (up to functions) in the first week, then learn the rest before the DSA course starts.",
+      groups: [
+        { name: "Revise (semester 1)", items: [
+          "Variables and data types, type conversion, f-strings",
+          "Conditionals: if, elif, else, logical operators",
+          "Loops: for, while, break, continue, range, enumerate, zip",
+          "Functions: defaults, *args, **kwargs, return, scope, lambda"
+        ] },
+        { name: "Learn (new)", items: [
+          "Data structures: lists, tuples, dictionaries, sets, slicing, comprehensions",
+          "File handling: open, read, write, with, CSV and JSON",
+          "Error handling: try, except, else, finally, raise, custom exceptions",
+          "Modules: import, standard library, your own modules",
+          "OOP: classes, objects, __init__, methods, inheritance, encapsulation, polymorphism, dunder methods"
+        ] }
+      ],
+      project: "CLI expense tracker or quiz game that saves to a file, uses classes, and handles bad input.",
+      videos: [
+        { t: "Apna College", s: "Python full course (Hindi)", q: "Apna College Python full course Hindi" },
+        { t: "CodeWithHarry", s: "Python tutorial in Hindi", q: "CodeWithHarry Python tutorial in Hindi" }
+      ],
+      practice: [
+        { t: "HackerRank Python", u: "https://www.hackerrank.com/domains/python" },
+        { t: "Exercism Python track", u: "https://exercism.org/tracks/python" },
+        { t: "Codewars", u: "https://www.codewars.com/" },
+        { t: "Codeforces", u: "https://codeforces.com/problemset", s: "Filter to 800 rated, tag: implementation" }
+      ]
+    },
+    {
+      id: "dsa", title: "DSA (college course)", dates: "After Stage 1", from: "2027-01-04",
+      goal: "Runs alongside Stages 2 to 8, in Python. Do the modules in order, and finish first the ones your lab covers.",
+      groups: [
+        { name: "Module 1: Foundations and complexity", items: [
+          "Brute force: nested loops, all pairs, all subsets",
+          "Big O classes: O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ)",
+          "Rules: drop constants; nested loops multiply, sequential loops add",
+          "Space complexity, including the recursion stack",
+          "Python costs: append O(1), insert(0, x) O(n), x in list O(n), x in set or dict O(1)"
+        ] },
+        { name: "Module 2: Searching and basic sorting", items: [
+          "Bubble sort O(n²) with early stop; selection and insertion sort",
+          "Binary search: sorted data, O(log n), lo, hi, mid",
+          "First and last occurrence, off-by-one cases",
+          "Binary search on answer: monotonic can(x) check",
+          "Examples: square root, minimum capacity, Koko eating bananas"
+        ] },
+        { name: "Module 3: Recursion and divide and conquer", items: [
+          "Base case and recursive case; trace the call stack by hand",
+          "Factorial, Fibonacci, list sum, reverse a string, power, palindrome",
+          "Recursion on 1D lists and 2D lists (flood fill, grid paths)",
+          "Divide and conquer: split, solve, combine; T(n) = 2T(n/2) + O(n)",
+          "Merge sort: O(n log n) time, O(n) space",
+          "Merge sort problems: count inversions, merge k sorted lists"
+        ] },
+        { name: "Module 4: OOP and stack", items: [
+          "Classes, objects, attributes, methods, self",
+          "Constructor __init__; __str__ and __len__",
+          "Stack as LIFO: push, pop, peek, is_empty in O(1)",
+          "Balanced brackets, next greater element, postfix evaluation, undo"
+        ] },
+        { name: "Module 5: Linked lists", items: [
+          "Node (data, next) and list (head); traverse, search, insert at head, tail, position",
+          "Delete head, by value, at a position; empty list and missing value",
+          "Dummy-node trick",
+          "Reverse, find the middle, detect a cycle, merge two sorted lists, remove nth from end",
+          "Linked list vs array: O(1) insert at head, O(n) index access"
+        ] },
+        { name: "Module 6: Trees and traversals", items: [
+          "Binary tree node (val, left, right); root, leaf, height, depth, subtree",
+          "Preorder, inorder, postorder traversals, all O(n)",
+          "Level-order traversal with a queue",
+          "Height, node count, sum, same tree, mirror, balanced check, lowest common ancestor"
+        ] },
+        { name: "Module 7: DSA labs", items: [
+          "Before each lab, write code without running it, then dry-run it by hand",
+          "State time and space complexity for every solution"
+        ] }
+      ],
+      project: "Solve 2 or 3 problems a day. After each one, write its time and space complexity.",
+      videos: [
+        { t: "Data structures and algorithms in Python", s: "Hindi playlists, YouTube search", q: "data structures and algorithms in Python Hindi" },
+        { t: "Big O notation in Hindi", s: "Module 1", q: "Big O notation time complexity Hindi" },
+        { t: "Recursion in Python in Hindi", s: "Module 3", q: "recursion in Python Hindi" },
+        { t: "Linked list in Python in Hindi", s: "Module 5", q: "linked list in Python Hindi" },
+        { t: "Binary tree traversal in Python in Hindi", s: "Module 6", q: "binary tree traversal in Python Hindi" }
+      ],
+      practice: [
+        { t: "Codeforces problemset", u: "https://codeforces.com/problemset", s: "Rating 800 to 1000; tags: brute force, binary search, sortings, recursion, trees" },
+        { t: "Codeforces contests", u: "https://codeforces.com/contests", s: "Join Div. 3 and Div. 4 rounds" },
+        { t: "LeetCode", u: "https://leetcode.com/problemset/", s: "Easy level, by topic" },
+        { t: "HackerRank data structures", u: "https://www.hackerrank.com/domains/data-structures" }
+      ]
+    },
+    {
+      id: "tools", title: "Stage 2: Package management and tools", dates: "Jan 4 to Jan 10", start: "2027-01-04", end: "2027-01-10",
+      goal: "Set up clean, reproducible environments and keep your work in version control.",
+      groups: [{ name: null, items: [
+        "pip: install, uninstall, freeze, requirements.txt",
+        "uv: projects, dependencies, lock files, run scripts",
+        "Virtual environments: venv, activate, deactivate",
+        "Git: init, add, commit, branch, merge, resolve conflicts, .gitignore",
+        "GitHub: remotes, push, pull, clone, pull requests, README",
+        "Jupyter Notebook: cells, kernels, restart and run all",
+        "Google Colab: GPU runtime, mounting Drive",
+        "Kaggle: account, datasets, notebooks, competition page"
+      ] }],
+      project: "Put your Stage 1 project on GitHub with a README, a uv environment and a clean commit history.",
+      videos: [
+        { t: "CodeWithHarry", s: "Git and GitHub in Hindi", q: "CodeWithHarry Git and GitHub tutorial Hindi" },
+        { t: "Apna College", s: "Git and GitHub in Hindi", q: "Apna College Git GitHub Hindi" },
+        { t: "uv and virtual environments", s: "Hindi, YouTube search", q: "uv Python package manager Hindi" }
+      ],
+      practice: [
+        { t: "GitHub", u: "https://github.com/" },
+        { t: "Kaggle", u: "https://www.kaggle.com/" },
+        { t: "Google Colab", u: "https://colab.research.google.com/" }
+      ]
+    },
+    {
+      id: "numpy", title: "Stage 3: NumPy", dates: "Jan 11 to Jan 17", start: "2027-01-11", end: "2027-01-17",
+      goal: "Replace Python loops with array operations; every later library builds on this.",
+      groups: [{ name: null, items: [
+        "ndarray: shape, dtype, ndim; zeros, ones, arange, linspace, random",
+        "Indexing, slicing, boolean masks, fancy indexing",
+        "reshape, flatten, transpose, concatenate, stack, split",
+        "Vectorized operations and universal functions",
+        "Broadcasting rules",
+        "Aggregations along axes: sum, mean, std, argmax",
+        "dot, matmul, inv, norm",
+        "Random numbers and seeds"
+      ] }],
+      project: "Implement mean, standard deviation and simple linear regression with only NumPy, no loops over rows.",
+      videos: [
+        { t: "CampusX", s: "NumPy in Hindi", q: "CampusX NumPy tutorial Hindi" },
+        { t: "NumPy tutorial in Hindi", s: "YouTube search", q: "Python NumPy tutorial in Hindi" }
+      ],
+      practice: [{ t: "100 NumPy exercises", u: "https://github.com/rougier/numpy-100" }]
+    },
+    {
+      id: "pandas", title: "Stage 4: Pandas", dates: "Jan 18 to Jan 31", start: "2027-01-18", end: "2027-01-31",
+      goal: "Load a messy dataset, clean it, and answer questions about it.",
+      groups: [{ name: null, items: [
+        "Series and DataFrame; read CSV, Excel, JSON",
+        "head, info, describe, shape, dtypes, value_counts",
+        "Selecting: loc, iloc, boolean filtering, query",
+        "Cleaning: missing values, duplicates, type fixes, strings, dates",
+        "Outliers: IQR or z-score, then keep, cap or drop",
+        "apply, map, assign, rename, sort, binning",
+        "concat, merge, join",
+        "groupby, agg, pivot_table, crosstab",
+        "Basic EDA: distributions, correlations, group comparisons"
+      ] }],
+      project: "Clean a Kaggle dataset (Titanic or housing) and write 5 findings in a notebook.",
+      videos: [
+        { t: "CampusX", s: "Pandas in Hindi", q: "CampusX Pandas tutorial Hindi" },
+        { t: "codebasics Hindi", s: "Data analysis with Pandas", q: "codebasics Hindi Pandas tutorial" }
+      ],
+      practice: [
+        { t: "Kaggle Learn: Pandas", u: "https://www.kaggle.com/learn/pandas" },
+        { t: "Kaggle Learn: Data Cleaning", u: "https://www.kaggle.com/learn/data-cleaning" },
+        { t: "Pandas exercises", u: "https://github.com/guipsamora/pandas_exercises" }
+      ]
+    },
+    {
+      id: "viz", title: "Stage 5: Matplotlib and Seaborn", dates: "Feb 1 to Feb 7", start: "2027-02-01", end: "2027-02-07",
+      goal: "Pick the right chart for a question and make it readable.",
+      groups: [{ name: null, items: [
+        "Matplotlib: figure, axes, labels, titles, legends, saving",
+        "Line, bar, scatter, histogram, box plot, subplots",
+        "Seaborn: histplot, kdeplot, boxplot, violinplot, scatterplot, countplot",
+        "Correlation heatmap, pairplot, regplot",
+        "Themes, palettes, annotations",
+        "Choosing a chart: distribution, comparison, relationship, trend"
+      ] }],
+      project: "Add 6 to 8 charts to your Stage 4 notebook so it reads as a complete EDA report.",
+      videos: [
+        { t: "CampusX", s: "Matplotlib and Seaborn in Hindi", q: "CampusX Matplotlib Seaborn Hindi" },
+        { t: "Data visualization in Python in Hindi", s: "YouTube search", q: "Matplotlib Seaborn tutorial Hindi" }
+      ],
+      practice: [{ t: "Kaggle Learn: Data Visualization", u: "https://www.kaggle.com/learn/data-visualization" }]
+    },
+    {
+      id: "maths", title: "Stage 6: Maths essentials", dates: "Jan 18 to Feb 14", start: "2027-01-18", end: "2027-02-14",
+      goal: "Understand what the maths in ML is doing, not prove theorems. Runs alongside Stages 4 and 5.",
+      groups: [
+        { name: "Linear algebra", items: [
+          "Vectors, dot product, norm, distance",
+          "Matrix multiplication, transpose, inverse, identity",
+          "Matrices as transformations of space",
+          "Eigenvalues and eigenvectors (intuition for PCA)",
+          "Rank and solving linear systems"
+        ] },
+        { name: "Probability and statistics", items: [
+          "Probability rules, conditional probability, Bayes' theorem",
+          "Random variables, expectation, variance",
+          "Bernoulli, binomial, uniform, normal distributions",
+          "Mean, median, standard deviation, correlation",
+          "Sampling, central limit theorem, confidence intervals, p-values",
+          "Maximum likelihood (intuition)"
+        ] },
+        { name: "Basic calculus", items: [
+          "Derivatives and what they measure",
+          "Partial derivatives and the gradient",
+          "Chain rule (the basis of backpropagation)",
+          "Gradient descent and learning rate"
+        ] }
+      ],
+      project: "Implement gradient descent for linear regression in NumPy and plot the loss falling.",
+      videos: [
+        { t: "Khan Academy Hindi", s: "Probability, statistics, calculus", q: "Khan Academy Hindi statistics probability" },
+        { t: "CampusX", s: "Statistics and maths for ML", q: "CampusX statistics for data science Hindi" },
+        { t: "3Blue1Brown", s: "Essence of linear algebra (English, turn on subtitles)", q: "3Blue1Brown essence of linear algebra" }
+      ],
+      practice: [{ t: "Khan Academy math", u: "https://www.khanacademy.org/math" }]
+    },
+    {
+      id: "ml", title: "Stage 7: Classical ML", dates: "Feb 15 to Mar 28", start: "2027-02-15", end: "2027-03-28",
+      goal: "Take a tabular problem from raw data to a validated model you can explain, with scikit-learn.",
+      groups: [
+        { name: "Core concepts", items: [
+          "Supervised vs unsupervised; regression vs classification",
+          "Train, validation, test split; data leakage",
+          "Loss functions and how models are fitted",
+          "Overfitting, underfitting, bias and variance",
+          "Regularization: L1 and L2"
+        ] },
+        { name: "Algorithms", items: [
+          "Linear and logistic regression",
+          "k-nearest neighbours",
+          "Decision trees",
+          "Random forest and gradient boosting",
+          "SVM",
+          "Naive Bayes",
+          "k-means and hierarchical clustering",
+          "PCA"
+        ] },
+        { name: "Training and evaluation", items: [
+          "Accuracy, precision, recall, F1, ROC-AUC, MAE, RMSE, R squared",
+          "Cross-validation",
+          "Scaling, encoding, imputation, feature engineering",
+          "Pipelines and ColumnTransformer",
+          "GridSearchCV and RandomizedSearchCV"
+        ] },
+        { name: "Practical use", items: [
+          "Save and load a model with joblib",
+          "Compare models and write up the result"
+        ] }
+      ],
+      project: "Enter a Kaggle tabular competition (Titanic or House Prices), build a pipeline, tune it and submit.",
+      videos: [
+        { t: "CampusX", s: "100 Days of Machine Learning", q: "CampusX 100 Days of Machine Learning" },
+        { t: "codebasics Hindi", s: "Machine learning with scikit-learn", q: "codebasics Hindi machine learning tutorial" },
+        { t: "Krish Naik Hindi", s: "ML algorithms and projects", q: "Krish Naik Hindi machine learning" }
+      ],
+      practice: [
+        { t: "Kaggle Competitions", u: "https://www.kaggle.com/competitions" },
+        { t: "Kaggle Learn: Intro to Machine Learning", u: "https://www.kaggle.com/learn/intro-to-machine-learning" },
+        { t: "Kaggle Learn: Intermediate Machine Learning", u: "https://www.kaggle.com/learn/intermediate-machine-learning" }
+      ]
+    },
+    {
+      id: "dl", title: "Stage 8: Deep Learning", dates: "Mar 29 to May 16", start: "2027-03-29", end: "2027-05-16",
+      goal: "Build, train and debug a neural network end to end, with PyTorch.",
+      groups: [
+        { name: "Core concepts", items: [
+          "Neuron, layers, activations (ReLU, sigmoid, softmax)",
+          "Forward pass, loss functions (MSE, cross-entropy)",
+          "Backpropagation and the chain rule",
+          "Optimizers: SGD, momentum, Adam; learning rate schedules",
+          "Dropout, weight decay, early stopping, data augmentation",
+          "Initialization and normalization"
+        ] },
+        { name: "PyTorch", items: [
+          "Tensors, autograd, GPU use",
+          "nn.Module, Dataset, DataLoader",
+          "Training loop, validation loop, checkpoints",
+          "Logging losses and plotting curves"
+        ] },
+        { name: "Architectures", items: [
+          "Feed-forward networks (MLP)",
+          "CNNs and transfer learning",
+          "RNN and LSTM for sequences",
+          "Attention and transformers (introduction)"
+        ] },
+        { name: "Training and evaluation", items: [
+          "Diagnose high bias vs high variance from curves",
+          "Hyperparameter tuning",
+          "Metrics matched to the task"
+        ] }
+      ],
+      project: "Train an image classifier (CNN with transfer learning) or a text classifier on a Kaggle dataset and write up what worked.",
+      videos: [
+        { t: "CampusX", s: "100 Days of Deep Learning", q: "CampusX 100 Days of Deep Learning" },
+        { t: "CampusX", s: "PyTorch in Hindi", q: "CampusX PyTorch Hindi" }
+      ],
+      practice: [
+        { t: "Deep-ML", u: "https://www.deep-ml.com/" },
+        { t: "PyTorch tutorials", u: "https://pytorch.org/tutorials/" },
+        { t: "Kaggle Learn: Intro to Deep Learning", u: "https://www.kaggle.com/learn/intro-to-deep-learning" }
+      ]
+    }
+  ];
+
+  var PLAN_START = new Date("2026-12-17T00:00:00");
+  var PLAN_END = new Date("2027-05-16T00:00:00");
+  var LS = "ml-roadmap-tracker-v1";
+  var state = { checked: {}, counts: {} };
+  var dbRef = null, dbReady = false, dirty = false, timer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function link(href, text) {
+    var a = el("a", null, text);
+    a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+    return a;
+  }
+  function setStatus(t, ok) {
+    var s = $("status");
+    s.textContent = t;
+    s.className = "status" + (ok ? " ok" : "");
+  }
+
+  /* ---------- state ---------- */
+  try {
+    var raw = localStorage.getItem(LS);
+    if (raw) { var p = JSON.parse(raw); if (p && p.checked) state.checked = p.checked; if (p && p.counts) state.counts = p.counts; }
+  } catch (e) {}
+
+  function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
+  function changed() {
+    saveLocal(); dirty = true; setStatus("Saving…");
+    clearTimeout(timer); timer = setTimeout(flush, 700);
+  }
+  function flush() {
+    if (!dbRef) { setStatus("Saved on this device only"); return; }
+    if (!dbReady) { timer = setTimeout(flush, 700); return; }
+    dbRef.set({ checked: state.checked, counts: state.counts, updatedAt: Date.now() })
+      .then(function () { dirty = false; setStatus("Saved", true); })
+      .catch(function () { setStatus("Saved on this device only"); });
+  }
+
+  /* ---------- render ---------- */
+  var boxes = [];
+  function itemId(stageId, n) { return stageId + "-" + n; }
+
+  function build() {
+    var wrap = $("stages");
+    var today = new Date();
+    STAGES.forEach(function (st) {
+      var d = el("details", "stage");
+      d.id = "stage-" + st.id;
+      var sum = el("summary");
+      var title = el("div", "s-title");
+      title.appendChild(document.createTextNode(st.title));
+      var chip = el("span", "chip", st.dates);
+      title.appendChild(chip);
+      var badge = el("span", "chip");
+      badge.id = "badge-" + st.id;
+      badge.hidden = true;
+      title.appendChild(badge);
+      sum.appendChild(title);
+      var cnt = el("div", "s-count"); cnt.id = "cnt-" + st.id;
+      sum.appendChild(cnt);
+      var bar = el("div", "bar s-bar"); bar.id = "bar-" + st.id;
+      var fill = el("i"); fill.id = "fill-" + st.id;
+      bar.appendChild(fill);
+      sum.appendChild(bar);
+      d.appendChild(sum);
+
+      var body = el("div", "body");
+      body.appendChild(el("p", "goal", st.goal));
+      var n = 0;
+      st.items = [];
+      st.groups.forEach(function (g) {
+        var box = el("div", "group");
+        if (g.name) box.appendChild(el("h3", null, g.name));
+        var ul = el("ul");
+        g.items.forEach(function (text) {
+          var id = itemId(st.id, n++);
+          st.items.push(id);
+          var li = el("li"); li.id = "li-" + id;
+          var lab = el("label");
+          var cb = el("input"); cb.type = "checkbox"; cb.id = "cb-" + id; cb.dataset.id = id;
+          cb.addEventListener("change", function () {
+            if (cb.checked) state.checked[id] = true; else delete state.checked[id];
+            li.classList.toggle("on", cb.checked);
+            refresh(); changed();
+          });
+          boxes.push(cb);
+          lab.appendChild(cb);
+          lab.appendChild(el("span", null, text));
+          li.appendChild(lab); ul.appendChild(li);
+        });
+        box.appendChild(ul); body.appendChild(box);
+      });
+      var pr = el("div", "project");
+      var strong = el("b", null, st.id === "dsa" ? "Daily habit: " : "Project: ");
+      pr.appendChild(strong); pr.appendChild(document.createTextNode(st.project));
+      body.appendChild(pr);
+
+      var res = el("div", "res");
+      var c1 = el("div"); c1.appendChild(el("h3", null, "Watch (Hindi, opens YouTube search)"));
+      var u1 = el("ul");
+      st.videos.forEach(function (v) {
+        var li = el("li"); li.appendChild(link(YT(v.q), v.t)); li.appendChild(el("small", null, v.s)); u1.appendChild(li);
+      });
+      c1.appendChild(u1); res.appendChild(c1);
+      var c2 = el("div"); c2.appendChild(el("h3", null, "Practise"));
+      var u2 = el("ul");
+      st.practice.forEach(function (p) {
+        var li = el("li"); li.appendChild(link(p.u, p.t)); if (p.s) li.appendChild(el("small", null, p.s)); u2.appendChild(li);
+      });
+      c2.appendChild(u2); res.appendChild(c2);
+      body.appendChild(res);
+      d.appendChild(body);
+      wrap.appendChild(d);
+
+      var now = false;
+      if (st.start && st.end) {
+        var a = new Date(st.start + "T00:00:00"), b = new Date(st.end + "T23:59:59");
+        now = today >= a && today <= b;
+      } else if (st.from) {
+        now = today >= new Date(st.from + "T00:00:00");
+      }
+      st.now = now;
+    });
+
+    var firstOpen = false;
+    STAGES.forEach(function (st) {
+      if (st.now) { $("stage-" + st.id).open = true; firstOpen = true; }
+    });
+    if (!firstOpen) $("stage-" + STAGES[0].id).open = true;
+
+    var cg = $("cgrid");
+    COUNTERS.forEach(function (c) {
+      var box = el("div", "counter");
+      var a = link(c.url, c.name); box.appendChild(a);
+      box.appendChild(el("div", "hint", c.hint));
+      var step = el("div", "step");
+      var minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "One less " + c.name + " problem");
+      var out = el("output", null, "0"); out.id = "n-" + c.id;
+      var plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "One more " + c.name + " problem");
+      minus.addEventListener("click", function () { state.counts[c.id] = Math.max(0, (state.counts[c.id] || 0) - 1); refresh(); changed(); });
+      plus.addEventListener("click", function () { state.counts[c.id] = (state.counts[c.id] || 0) + 1; refresh(); changed(); });
+      step.appendChild(minus); step.appendChild(out); step.appendChild(plus);
+      box.appendChild(step); cg.appendChild(box);
+    });
+  }
+
+  function refresh() {
+    var done = 0, total = 0;
+    boxes.forEach(function (cb) {
+      var on = !!state.checked[cb.dataset.id];
+      cb.checked = on;
+      var li = $("li-" + cb.dataset.id); if (li) li.classList.toggle("on", on);
+    });
+    STAGES.forEach(function (st) {
+      var d = 0;
+      st.items.forEach(function (id) { if (state.checked[id]) d++; });
+      done += d; total += st.items.length;
+      $("cnt-" + st.id).textContent = d + " / " + st.items.length;
+      $("fill-" + st.id).style.width = (st.items.length ? (100 * d / st.items.length) : 0) + "%";
+      $("bar-" + st.id).classList.toggle("done", d === st.items.length);
+      var b = $("badge-" + st.id);
+      if (d === st.items.length) { b.hidden = false; b.className = "chip fin"; b.textContent = "Done"; }
+      else if (st.now) { b.hidden = false; b.className = "chip now"; b.textContent = st.id === "dsa" ? "Active" : "Now"; }
+      else { b.hidden = true; }
+    });
+    $("doneN").textContent = done; $("totalN").textContent = total;
+    $("overallFill").style.width = (total ? 100 * done / total : 0) + "%";
+    var sum = 0;
+    COUNTERS.forEach(function (c) { var v = state.counts[c.id] || 0; sum += v; $("n-" + c.id).textContent = v; });
+    $("solvedTotal").textContent = sum;
+  }
+
+  function planLine() {
+    var now = new Date();
+    var day = Math.floor((now - PLAN_START) / 86400000) + 1;
+    var totalDays = Math.round((PLAN_END - PLAN_START) / 86400000) + 1;
+    var p = $("planLine");
+    p.textContent = "";
+    if (day < 1) {
+      p.appendChild(document.createTextNode("Starts "));
+      p.appendChild(el("b", null, "Dec 17, 2026"));
+      p.appendChild(document.createTextNode(". 22 weeks, ending May 16, 2027."));
+    } else if (day > totalDays) {
+      p.appendChild(el("b", null, "Plan period over"));
+      p.appendChild(document.createTextNode(". Ended May 16, 2027."));
+    } else {
+      p.appendChild(document.createTextNode("Day "));
+      p.appendChild(el("b", null, String(day)));
+      p.appendChild(document.createTextNode(" of " + totalDays + ", week "));
+      p.appendChild(el("b", null, String(Math.ceil(day / 7))));
+      p.appendChild(document.createTextNode(" of 22. Ends May 16, 2027."));
+    }
+  }
+
+  build(); planLine(); refresh();
+  setStatus("Loading…");
+
+  /* ---------- load from db (private to the viewer), with local fallback ---------- */
+  function mergeRemote(data) {
+    var rc = (data && data.checked) || {}, rn = (data && data.counts) || {};
+    if (!dirty) {
+      state.checked = rc; state.counts = rn;
+    } else {
+      Object.keys(rc).forEach(function (k) { state.checked[k] = true; });
+      Object.keys(rn).forEach(function (k) { state.counts[k] = Math.max(state.counts[k] || 0, rn[k] || 0); });
+    }
+    saveLocal(); refresh();
+  }
+
+  (async function () {
+    var gaveUp = false;
+    var t = setTimeout(function () { gaveUp = true; if (!dbReady) setStatus("Saved on this device only"); }, 10000);
+    try {
+      if (!window.claude || !window.claude.use) throw new Error("none");
+      var db = await window.claude.use("db");
+      var user = await window.claude.use("user");
+      var uid = user ? await user.id() : null;
+      if (!db || !uid) throw new Error("none");
+      var ref = db.collection("data/users/" + uid).doc("tracker");
+      var snap = await ref.get();
+      clearTimeout(t);
+      dbRef = ref;
+      if (snap.exists) mergeRemote(snap.data());
+      dbReady = true;
+      if (dirty) { flush(); } else { setStatus("Saved", true); }
+      if (!snap.exists && snap.metadata && snap.metadata.fromCache && !dirty) setStatus("Saved on this device only");
+    } catch (e) {
+      clearTimeout(t);
+      setStatus("Saved on this device only");
+    }
+  })();
+
+  $("foot").textContent = "Videos open a YouTube search, so you always get the current playlist. Progress is private to you.";
+})();
+</script>
+
+</body></html>
